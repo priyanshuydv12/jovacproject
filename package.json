@@ -1,0 +1,39 @@
+{
+  "name": "serverless-microservices",
+  "version": "1.0.0",
+  "description": "Serverless microservices deployment using Azure Functions and Azure DevOps Tools",
+  "private": true,
+  "scripts": {
+    "start": "npm run start:all",
+    "start:all": "concurrently \"npm run start:frontend\" \"npm run start:users\" \"npm run start:orders\" \"npm run start:notifications\"",
+    "start:frontend": "npm start --prefix frontend",
+    "start:users": "npm start --prefix users-service",
+    "start:orders": "npm start --prefix orders-service",
+    "start:notifications": "npm start --prefix notifications-service",
+    "build": "npm run build:frontend && npm run build:services",
+    "build:frontend": "npm run build --prefix frontend",
+    "build:services": "npm run build --prefix users-service && npm run build --prefix orders-service && npm run build --prefix notifications-service",
+    "test": "npm run test:all",
+    "test:all": "npm run test:frontend && npm run test:services",
+    "test:frontend": "echo 'Frontend tests'",
+    "test:services": "npm run test --prefix users-service & npm run test --prefix orders-service & npm run test --prefix notifications-service",
+    "deploy": "npm run build && npm run deploy:infra",
+    "deploy:infra": "az deployment group create --resource-group serverless-microservices-rg --template-file infra/main.bicep --parameters infra/parameters.json",
+    "setup": "npm ci && npm ci --prefix frontend && npm ci --prefix users-service && npm ci --prefix orders-service && npm ci --prefix notifications-service",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0"
+  },
+  "keywords": [
+    "serverless",
+    "microservices",
+    "azure-functions",
+    "react",
+    "devops"
+  ],
+  "author": "",
+  "license": "MIT"
+}

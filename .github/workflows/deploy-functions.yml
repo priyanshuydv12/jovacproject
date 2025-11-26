@@ -1,0 +1,60 @@
+name: Deploy Azure Functions - Microservices
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Login to Azure
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Build and package users-service
+        working-directory: users-service
+        run: |
+          npm ci --production
+          (Get-Item -Path .) | Out-Null
+          # Create zip for deploy
+          zip -r ../users-service.zip . || Compress-Archive -Path * -DestinationPath ../users-service.zip
+
+      - name: Deploy users-service to Function App
+        uses: azure/functions-action@v1
+        with:
+          app-name: ${{ secrets.FUNC_USERS_APP_NAME }}
+          package: ../users-service.zip
+
+      - name: Build and package orders-service
+        working-directory: orders-service
+        run: |
+          npm ci --production
+          zip -r ../orders-service.zip . || Compress-Archive -Path * -DestinationPath ../orders-service.zip
+
+      - name: Deploy orders-service to Function App
+        uses: azure/functions-action@v1
+        with:
+          app-name: ${{ secrets.FUNC_ORDERS_APP_NAME }}
+          package: ../orders-service.zip
+
+      - name: Build and package notifications-service
+        working-directory: notifications-service
+        run: |
+          npm ci --production
+          zip -r ../notifications-service.zip . || Compress-Archive -Path * -DestinationPath ../notifications-service.zip
+
+      - name: Deploy notifications-service to Function App
+        uses: azure/functions-action@v1
+        with:
+          app-name: ${{ secrets.FUNC_NOTIFICATIONS_APP_NAME }}
+          package: ../notifications-service.zip
